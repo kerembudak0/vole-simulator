@@ -2,13 +2,17 @@
 
 class Memory:
     def __init__(self):
-        pass
+        self.cells = [0] * 256
+        self.initial_cells = [0] * 256
 
     def read(self, address):
-        pass
+        return self.cells[address & 0xFF]
 
     def write(self, address, value):
-        pass
+        self.cells[address & 0xFF] = value & 0xFF
+
+    def save_snapshot(self):
+        self.initial_cells = self.cells.copy()
 
     def load_program(self, filepath):
         pass
