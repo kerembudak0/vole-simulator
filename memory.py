@@ -15,4 +15,39 @@ class Memory:
         self.initial_cells = self.cells.copy()
 
     def load_program(self, filepath):
-        pass
+        prog = []
+        err = []
+        i = 0
+
+        with open(filepath, "r") as fp:
+            for line in fp:
+                i += 1
+                line = line.split(";")[0].strip()
+                if line == "":
+                    continue
+
+                parts = line.split(":")
+                if len(parts) != 2:
+                    err.append(f"Line {i}: Invalid format")
+                    continue
+
+                try:
+                    addr = int(parts[0].strip(), 16)
+                    val = int(parts[1].strip(), 16)
+                except ValueError:
+                    err.append(f"Line {i}: Invalid hex")
+                    continue
+
+                if addr < 0 or addr > 255 or val < 0 or val > 255:
+                    err.append(f"Line {i}: Out of range")
+                    continue
+
+                prog.append((addr, val))
+
+        if len(err) > 0:
+            raise ValueError("\n".join(err))
+
+        for addr, val in prog:
+            self.write(addr, val)
+
+        self.save_snapshot()
