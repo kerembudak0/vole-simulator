@@ -1,46 +1,73 @@
-# float8.py - 8 bitlik kayan nokta
+# float8.py - Brookshear 8-bit Kayan Nokta Modülü
+
+
+class FloatOverflow(Exception):
+    """Sonucun gerçek üssü 3'ü aştığında fırlatılır (FLOAT OVERFLOW)."""
+
+
 def decode_float(bayt: int) -> tuple[int, int, int]:
-    """8 bitlik (0-255) sayıyı (isaret, us, mantis) alanlarına ayırır."""
+    """8 bitlik tam sayıyı (isaret, excess4_us, mantis) bileşenlerine ayırır."""
     bayt &= 0xFF
-    isaret = (bayt >> 7) & 0b1
-    us = (bayt >> 4) & 0b111
-    mantis = bayt & 0b1111
+    isaret = (bayt >> 7) & 0x01
+    us = (bayt >> 4) & 0x07
+    mantis = bayt & 0x0F
     return isaret, us, mantis
-  class FloatOverflow(Exception):
-    """Sonucun üssü 3'ü aşarsa fırlatılır (FLOAT OVERFLOW)."""
+
+
+def encode_float(isaret: int, gercek_us: int, mantis: int) -> int:
+    """İşaret, gerçek üs (-4..3) ve 4 bitlik mantisi 8 bitlik bayta kodlar."""
+    if mantis == 0 or gercek_us < -4:
+        return 0x00
+    if gercek_us > 3:
+        raise FloatOverflow("FLOAT OVERFLOW")
+
+    excess4_us = (gercek_us + 4) & 0x07
+    return ((isaret & 0x01) << 7) | (excess4_us << 4) | (mantis & 0x0F)
 
 
 def float_degeri(bayt: int) -> float:
-    """Baytın ondalık değeri. Yalnızca F komutu X=3 çıktısı için kullanılır."""
+    """Baytın ondalık değerini döndürür.
+
+    Teknik kısıt gereği yalnızca F komutu X=3 çıktısı için kullanılmalıdır.
+    """
+    bayt &= 0xFF
+    if bayt == 0x00:
+        return 0.0
+
     isaret, us, mantis = decode_float(bayt)
-    deger = (mantis / 16) * 2 ** (us - 4)
+    if mantis == 0:
+        return 0.0
+
+    deger = (mantis / 16.0) * (2 ** (us - 4))
     return -deger if isaret else deger
 
 
 def float_topla(a: int, b: int) -> int:
-    """İki 8 bitlik kayan noktalı sayıyı toplar, 8 bitlik sonuç döndürür.
+    """İki 8 bitlik kayan noktalı sayıyı (işlem kodu 6) bit işlemleriyle toplar.
 
-    Yalnızca tam sayı ve bit işlemleri kullanır. Sonuç kesilir, yuvarlanmaz.
+    Sonuç normalleştirilir ve 4 bitte kesilir (yuvarlama yapılmaz).
+    Üs > 3 ise FloatOverflow fırlatır; üs < -4 veya sonuç 0 ise 0x00 döndürür.
     """
     sa, ua, ma = decode_float(a)
     sb, ub, mb = decode_float(b)
 
-    # Mantisi 0 olan sayı sıfırdır, üssü önemli değil.
+    # Sıfır kontrolü (mantis 0 ise sayı 0 kabul edilir)
     if ma == 0 and mb == 0:
-        return 0
+        return 0x00
+    if ma == 0:
+        return 0x00 if mb == 0 else (b & 0xFF)
+    if mb == 0:
+        return a & 0xFF
 
-    # Gerçek üsler (fazlalık-4'ü çıkar). Sıfır olanı en küçük üs hesabına katma.
-    ea, eb = ua - 4, ub - 4
-    ustler = []
-    if ma:
-        ustler.append(ea)
-    if mb:
-        ustler.append(eb)
-    emin = min(ustler)
+    # Gerçek üsler: excess-4 değerinden 4 çıkarılır (-4 ile +3 arası)
+    ea = ua - 4
+    eb = ub - 4
 
-    # İkisini de en küçük üse hizala: mantisi sola kaydır, böylece hiç bit kaybolmaz.
-    na = (ma << (ea - emin)) if ma else 0
-    nb = (mb << (eb - emin)) if mb else 0
+    # Ortak en küçük üsse hizala (hiçbir bit kaybolmadan sola kaydırma)
+    emin = ea if ea < eb else eb
+    na = ma << (ea - emin)
+    nb = mb << (eb - emin)
+
     if sa:
         na = -na
     if sb:
@@ -48,22 +75,19 @@ def float_topla(a: int, b: int) -> int:
 
     toplam = na + nb
     if toplam == 0:
-        return 0
+        return 0x00
 
     isaret = 1 if toplam < 0 else 0
-    mutlak = abs(toplam)
+    mutlak = -toplam if toplam < 0 else toplam
 
-    # Normalleştir: en soldaki 1 bit mantisin ilk biti olsun, 4 bitte kes.
+    # Normalleştirme: en soldaki '1' biti 4 bitlik mantisin en soluna getir
     uzunluk = mutlak.bit_length()
     if uzunluk >= 4:
-        yeni_mantis = mutlak >> (uzunluk - 4)   # fazla bitler kesilir
+        yeni_mantis = mutlak >> (uzunluk - 4)  # Fazla bitler budanır (kesilir)
     else:
         yeni_mantis = mutlak << (4 - uzunluk)
-    yeni_us = uzunluk + emin                     # gerçek üs
 
-    if yeni_us > 3:
-        raise FloatOverflow("FLOAT OVERFLOW")
-    if yeni_us < -4:
-        return 0
+    # Yeni gerçek üs hesabı
+    yeni_us = emin + uzunluk - 4
 
-    return (isaret << 7) | ((yeni_us + 4) << 4) | yeni_mantis
+    return encode_float(isaret, yeni_us, yeni_mantis)
