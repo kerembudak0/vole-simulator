@@ -1,0 +1,4 @@
+; Rol A Test 2: Hatali satir ve sinir disi hex kontrolu
+00: 14
+01 25
+02: ZZ

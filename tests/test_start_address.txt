@@ -1,0 +1,3 @@
+; Rol A Test 1: --start 10 parametresi ile baslangic adresi testi
+00: FFFF ; Gecersiz komut (atlanmali)
+10: C000 ; HALT (buradan baslamali)
