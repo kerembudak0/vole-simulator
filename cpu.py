@@ -9,9 +9,18 @@ class CPU:
         self.max_steps = 1000
 
     def read_byte(self, addr):
-        if isinstance(self.memory, list):
-            return self.memory[addr & 0xFF]
-        return self.memory.read(addr & 0xFF)
+        addr &= 0xFF
+        if hasattr(self.memory, "read"):
+            return self.memory.read(addr)
+        return self.memory[addr]
+
+    def write_byte(self, addr, value):
+        addr &= 0xFF
+        value &= 0xFF
+        if hasattr(self.memory, "write"):
+            self.memory.write(addr, value)
+        elif isinstance(self.memory, list):
+            self.memory[addr] = value
 
     def fetch(self):
         hi = self.read_byte(self.pc)
