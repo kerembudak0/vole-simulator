@@ -1,0 +1,5 @@
+; Rol C Test 2: 8-bit kayan nokta toplama taşması (FLOAT OVERFLOW)
+00: 207F ; R0 <- 7F (maksimum üs +3, mantis 1111)
+02: 217F ; R1 <- 7F
+04: 6201 ; R2 <- float(R0 + R1) -> FLOAT OVERFLOW beklenir
+06: C000 ; HALT
