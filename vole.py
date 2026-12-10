@@ -1,18 +1,111 @@
 # vole.py - Vole simulator proje Komut Satiri ve Cikti Yonetimi
 import sys
 from memory import Memory
+from cpu import CPU
+
 
 def parse_arguments():
-    # program.txt, --trace ve --start XY parametrelerini ayikla
-    pass
+    path = None
+    trace = False
+    start = 0x00
+    max_steps = 1000
+
+    i = 1
+    while i < len(sys.argv):
+        arg = sys.argv[i]
+        if arg == "--trace":
+            trace = True
+            i += 1
+        elif arg == "--start":
+            if i + 1 >= len(sys.argv):
+                print("Error: --start needs an address")
+                sys.exit(1)
+            try:
+                start = int(sys.argv[i + 1], 16)
+            except ValueError:
+                print("Error: Invalid hex for --start")
+                sys.exit(1)
+            if start < 0 or start > 255:
+                print("Error: --start out of range (00-FF)")
+                sys.exit(1)
+            i += 2
+        elif arg == "--max-steps":
+            if i + 1 >= len(sys.argv):
+                print("Error: --max-steps needs a number")
+                sys.exit(1)
+            try:
+                max_steps = int(sys.argv[i + 1])
+            except ValueError:
+                print("Error: Invalid number for --max-steps")
+                sys.exit(1)
+            if max_steps <= 0:
+                print("Error: --max-steps must be > 0")
+                sys.exit(1)
+            i += 2
+        else:
+            path = arg
+            i += 1
+
+    if path is None:
+        print("Usage: python vole.py <program.txt> [--trace] [--start XY] [--max-steps N]")
+        sys.exit(1)
+
+    return path, trace, start, max_steps
+
 
 def print_final_state(reason, pc, registers, memory):
-    # Durma nedenini, 16 yazmaci ve degisen bellek hucrelerini yazdir
-    pass
+    print("=== FINAL STATE ===")
+    print(f"Reason: {reason}")
+    print(f"PC: {pc:02X}")
+
+    print("Registers:")
+    for i in range(16):
+        print(f"R{i:X}: {registers[i]:02X}", end="  ")
+        if (i + 1) % 4 == 0:
+            print()
+
+    print("Changed Memory:")
+    changed = 0
+    for addr in range(256):
+        val = memory.read(addr)
+        if val != memory.initial_cells[addr]:
+            print(f"  {addr:02X}: {val:02X} (was {memory.initial_cells[addr]:02X})")
+            changed = 1
+    if changed == 0:
+        print("  (none)")
+
 
 def main():
-    # Argumanlari al, bellegi yukle, CPU'yu calistir ve ciktilari sirayla bas
-    pass
+    path, trace, start, max_steps = parse_arguments()
+
+    mem = Memory()
+    try:
+        mem.load_program(path)
+    except (FileNotFoundError, ValueError) as err:
+        print(err)
+        sys.exit(1)
+
+    cpu = CPU(mem)
+    cpu.pc = start
+    cpu.max_steps = max_steps
+
+    reason = "HALTED"
+    while not cpu.halted:
+        pc_now = cpu.pc
+        try:
+            cpu.step()
+        except (RuntimeError, ValueError) as err:
+            reason = str(err)
+            break
+
+        if trace:
+            regs = ""
+            for i in range(16):
+                regs += f"R{i:X}={cpu.registers[i]:02X} "
+            print(f"[Step {cpu.step_count}] PC={pc_now:02X} IR={cpu.ir:04X} | {regs.strip()}")
+
+    print_final_state(reason, cpu.pc, cpu.registers, mem)
+
 
 if __name__ == "__main__":
     main()
