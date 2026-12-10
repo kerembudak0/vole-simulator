@@ -29,11 +29,30 @@ class CPU:
         self.pc = (self.pc + 2) & 0xFF
 
     def decode_and_execute(self):
+        # komutun ilk hanesi islem kodu, kalan 3 hane islenenler
         opcode = (self.ir >> 12) & 0xF
+        r = (self.ir >> 8) & 0xF
+        x = (self.ir >> 4) & 0xF
+        y = self.ir & 0xF
+        xy = self.ir & 0xFF
+
+        # 4: yazmac degerini hedef yazmaca kopyala
+        if opcode == 0x4:
+            self.registers[y] = self.registers[r] & 0xFF
+            return
+
+        # B: R degeri R0 ile ayniysa PC'yi XY adresine al
+        if opcode == 0xB:
+            if self.registers[r] == self.registers[0]:
+                self.pc = xy
+            return
+
+        # C: Programi durdur
         if opcode == 0xC:
             self.halted = True
             return
-        raise ValueError(f"INVALID INSTRUCTION at PC={self.pc:02X}")
+
+        raise ValueError(f"INVALID INSTRUCTION at PC={self.pc:02X}"))
 
     def step(self):
         if self.halted:
