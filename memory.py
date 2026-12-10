@@ -31,18 +31,31 @@ class Memory:
                     err.append(f"Line {i}: Invalid format")
                     continue
 
+                addr_str = parts[0].strip()
+                val_str = parts[1].strip()
+
                 try:
-                    addr = int(parts[0].strip(), 16)
-                    val = int(parts[1].strip(), 16)
+                    addr = int(addr_str, 16)
+                    val = int(val_str, 16)
                 except ValueError:
                     err.append(f"Line {i}: Invalid hex")
                     continue
 
-                if addr < 0 or addr > 255 or val < 0 or val > 255:
+                if addr < 0 or addr > 255 or val < 0:
                     err.append(f"Line {i}: Out of range")
                     continue
 
-                prog.append((addr, val))
+                if len(val_str) <= 2 and val <= 0xFF:
+                    prog.append((addr, val))
+                elif len(val_str) == 4 and val <= 0xFFFF:
+                    if addr + 1 > 255:
+                        err.append(f"Line {i}: Out of range")
+                        continue
+                    prog.append((addr, (val >> 8) & 0xFF))
+                    prog.append((addr + 1, val & 0xFF))
+                else:
+                    err.append(f"Line {i}: Invalid value length")
+                    continue
 
         if len(err) > 0:
             raise ValueError("\n".join(err))
