@@ -7,6 +7,7 @@ class CPU:
         self.halted = False
         self.step_count = 0
         self.max_steps = 1000
+        self.last_overflow = False
 
     def read_byte(self, addr):
         addr &= 0xFF
@@ -35,10 +36,46 @@ class CPU:
         x = (self.ir >> 4) & 0xF
         y = self.ir & 0xF
         xy = self.ir & 0xFF
+        self.last_overflow = False
 
         # 4: yazmac degerini hedef yazmaca kopyala
         if opcode == 0x4:
             self.registers[y] = self.registers[r] & 0xFF
+            return
+        # 5: S ve T degerlerini ikiye tumleyen tam sayi olarak topla, sonuc R'ye
+        if opcode == 0x5:
+            a = self.registers[x] & 0xFF
+            b = self.registers[y] & 0xFF
+            sa = a - 256 if a & 0x80 else a
+            sb = b - 256 if b & 0x80 else b
+            toplam = sa + sb
+            if toplam < -128 or toplam > 127:
+                self.last_overflow = True
+            self.registers[r] = toplam & 0xFF
+            return
+
+        # 7: S ve T yazmaclarinin bitsel OR islemi, sonuc R'ye
+        if opcode == 0x7:
+            self.registers[r] = (self.registers[x] | self.registers[y]) & 0xFF
+            return
+
+        # 8: S ve T yazmaclarinin bitsel AND islemi, sonuc R'ye
+        if opcode == 0x8:
+            self.registers[r] = (self.registers[x] & self.registers[y]) & 0xFF
+            return
+
+        # 9: S ve T yazmaclarinin bitsel XOR islemi, sonuc R'ye
+        if opcode == 0x9:
+            self.registers[r] = (self.registers[x] ^ self.registers[y]) & 0xFF
+            return
+
+        # A: R yazmacini X kez saga dondur
+        if opcode == 0xA:
+            val = self.registers[r] & 0xFF
+            shift = y & 0x07
+            if shift:
+                val = ((val >> shift) | (val << (8 - shift))) & 0xFF
+            self.registers[r] = val
             return
 
         # B: R degeri R0 ile ayniysa PC'yi XY adresine al
@@ -52,7 +89,7 @@ class CPU:
             self.halted = True
             return
 
-        raise ValueError(f"INVALID INSTRUCTION at PC={self.pc:02X}"))
+        raise ValueError(f"INVALID INSTRUCTION at PC={self.pc:02X}")
 
     def step(self):
         if self.halted:
