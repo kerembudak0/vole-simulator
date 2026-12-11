@@ -13,7 +13,10 @@ def parse_arguments():
     i = 1
     while i < len(sys.argv):
         arg = sys.argv[i]
-        if arg == "--trace":
+        if arg == "-h" or arg == "--help":
+            print("Usage: python vole.py <program.txt> [--trace] [--start XY] [--max-steps N]")
+            sys.exit(0)
+        elif arg == "--trace":
             trace = True
             i += 1
         elif arg == "--start":
@@ -26,7 +29,7 @@ def parse_arguments():
                 print("Error: Invalid hex for --start")
                 sys.exit(1)
             if start < 0 or start > 255:
-                print("Error: --start out of range (00-FF)")
+                print("Error: --start out of range")
                 sys.exit(1)
             i += 2
         elif arg == "--max-steps":
@@ -42,11 +45,17 @@ def parse_arguments():
                 print("Error: --max-steps must be > 0")
                 sys.exit(1)
             i += 2
+        elif arg[0] == "-":
+            print("Error: Unknown option", arg)
+            sys.exit(1)
         else:
+            if path != None:
+                print("Error: Too many files")
+                sys.exit(1)
             path = arg
             i += 1
 
-    if path is None:
+    if path == None:
         print("Usage: python vole.py <program.txt> [--trace] [--start XY] [--max-steps N]")
         sys.exit(1)
 
