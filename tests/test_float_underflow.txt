@@ -1,0 +1,5 @@
+; Kayan nokta alt sinir / sifir testi: (+2.5) + (-2.5) = 0.0 (0x00)
+00: 206A ; R0 <- 6A (+2.5)
+02: 21EA ; R1 <- EA (-2.5)
+04: 6201 ; R2 <- R0 + R1 (kayan nokta)
+06: C000 ; HALT
