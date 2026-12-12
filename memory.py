@@ -5,6 +5,11 @@ class Memory:
         self.cells = [0] * 256
         self.initial_cells = [0] * 256
 
+    def reset(self):
+        for i in range(256):
+            self.cells[i] = 0
+            self.initial_cells[i] = 0
+
     def read(self, address):
         return self.cells[address & 0xFF]
 
@@ -60,7 +65,6 @@ class Memory:
         if len(err) > 0:
             raise ValueError("\n".join(err))
 
+        self.reset()
         for addr, val in prog:
             self.write(addr, val)
-
-        self.save_snapshot()
