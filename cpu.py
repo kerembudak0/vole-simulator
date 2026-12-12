@@ -1,3 +1,4 @@
+from float8 import FloatOverflow, float_topla
 class CPU:
     def __init__(self, memory):
         self.memory = memory
@@ -43,6 +44,8 @@ class CPU:
             return f"MOVE R{r:X} -> R{y:X}"
         if opcode == 0x5:
             return f"ADD R{r:X} = R{x:X} + R{y:X}"
+        if opcode == 0x6:     
+            return f"FADD R{r:X} = R{x:X} + R{y:X}"
         if opcode == 0x7:
             return f"OR R{r:X} = R{x:X} | R{y:X}"
         if opcode == 0x8:
@@ -83,6 +86,15 @@ class CPU:
                 self.last_overflow = True
             self.registers[r] = toplam & 0xFF
             return
+            
+        # 6: S ve T yazmaclarindaki 8-bit kayan nokta degerlerini topla, sonuc R'ye
+        if opcode == 0x6:
+            try:
+                self.registers[r] = float_topla(self.registers[x], self.registers[y]) & 0xFF
+            except FloatOverflow:  
+                self.last_overflow = True  
+                raise  
+            return 
 
         # 7: S ve T yazmaclarinin bitsel OR islemi, sonuc R'ye
         if opcode == 0x7:
@@ -132,7 +144,7 @@ class CPU:
         self.step_count += 1
         try:
             self.decode_and_execute()
-        except ValueError:
+        except (ValueError, FloatOverflow):
             self.pc = pc_before_fetch
             raise
 
