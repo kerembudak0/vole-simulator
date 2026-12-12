@@ -2,6 +2,7 @@
 import sys
 from memory import Memory
 from cpu import CPU
+from float8 import FloatOverflow
 
 
 def parse_arguments():
@@ -103,15 +104,15 @@ def main():
         pc_now = cpu.pc
         try:
             cpu.step()
-        except (RuntimeError, ValueError) as err:
-            reason = str(err)
+        except (RuntimeError, ValueError, FloatOverflow) as err:
+            reason = str(err) if str(err) else "FLOAT OVERFLOW"
             break
 
         if trace:
             regs = ""
             for i in range(16):
                 regs += f"R{i:X}={cpu.registers[i]:02X} "
-            print(f"[Step {cpu.step_count}] PC={pc_now:02X} IR={cpu.ir:04X} | {regs.strip()}")
+            print(f"[Step {cpu.step_count}] PC={pc_now:02X} IR={cpu.ir:04X} ({cpu.last_disasm}) | {regs.strip()}")
 
     print_final_state(reason, cpu.pc, cpu.registers, mem)
 
