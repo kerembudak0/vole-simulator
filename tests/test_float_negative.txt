@@ -1,0 +1,6 @@
+; Negatif kayan nokta toplama testi: (-1.5) + (-0.5) = -2.0
+; -1.5 -> 0xDC, -0.5 -> 0xC8, beklenen sonuc -> 0xE8
+00: 20DC ; R0 <- DC (-1.5)
+02: 21C8 ; R1 <- C8 (-0.5)
+04: 6201 ; R2 <- R0 + R1 (kayan nokta)
+06: C000 ; HALT
