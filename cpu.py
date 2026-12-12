@@ -8,6 +8,7 @@ class CPU:
         self.step_count = 0
         self.max_steps = 1000
         self.last_overflow = False
+        self.last_disasm = ""
 
     def read_byte(self, addr):
         addr &= 0xFF
@@ -28,15 +29,44 @@ class CPU:
         lo = self.read_byte((self.pc + 1) & 0xFF)
         self.ir = (hi << 8) | lo
         self.pc = (self.pc + 2) & 0xFF
+    
+    def disassemble(self, ir=None):
+        # Komutu okunabilir metne cevirir
+        inst = self.ir if ir is None else (ir & 0xFFFF)
+        opcode = (inst >> 12) & 0xF
+        r = (inst >> 8) & 0xF
+        x = (inst >> 4) & 0xF
+        y = inst & 0xF
+        xy = inst & 0xFF
+
+        if opcode == 0x4:
+            return f"MOVE R{r:X} -> R{y:X}"
+        if opcode == 0x5:
+            return f"ADD R{r:X} = R{x:X} + R{y:X}"
+        if opcode == 0x7:
+            return f"OR R{r:X} = R{x:X} | R{y:X}"
+        if opcode == 0x8:
+            return f"AND R{r:X} = R{x:X} & R{y:X}"
+        if opcode == 0x9:
+            return f"XOR R{r:X} = R{x:X} ^ R{y:X}"
+        if opcode == 0xA:
+            return f"ROR R{r:X} by {y:X}"
+        if opcode == 0xB:
+            return f"JMP R{r:X}==R0 -> {xy:02X}"
+        if opcode == 0xC:
+            return "HALT"
+        return f"UNKNOWN ({inst:04X})"
+    
 
     def decode_and_execute(self):
         # komutun ilk hanesi islem kodu, kalan 3 hane islenenler
+        self.last_overflow = False
+        self.last_disasm = self.disassemble(self.ir)
         opcode = (self.ir >> 12) & 0xF
         r = (self.ir >> 8) & 0xF
         x = (self.ir >> 4) & 0xF
         y = self.ir & 0xF
         xy = self.ir & 0xFF
-        self.last_overflow = False
 
         # 4: yazmac degerini hedef yazmaca kopyala
         if opcode == 0x4:
