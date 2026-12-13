@@ -39,7 +39,9 @@ class CPU:
         x = (inst >> 4) & 0xF
         y = inst & 0xF
         xy = inst & 0xFF
-
+        
+        if opcode == 0x2:
+            return f"LOAD R{r:X} = {xy:02X}"
         if opcode == 0x4:
             return f"MOVE R{r:X} -> R{y:X}"
         if opcode == 0x5:
@@ -71,6 +73,10 @@ class CPU:
         y = self.ir & 0xF
         xy = self.ir & 0xFF
 
+        # 2: XY degerini R yazmacina yukle
+        if opcode == 0x2:
+            self.registers[r] = xy & 0xFF
+            return
         # 4: yazmac degerini hedef yazmaca kopyala
         if opcode == 0x4:
             self.registers[y] = self.registers[r] & 0xFF
