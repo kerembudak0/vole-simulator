@@ -63,10 +63,11 @@ def parse_arguments():
     return path, trace, start, max_steps
 
 
-def print_final_state(reason, pc, registers, memory):
+def print_final_state(reason, pc, steps, registers, memory):
     print("=== FINAL STATE ===")
     print(f"Reason: {reason}")
     print(f"PC: {pc:02X}")
+    print(f"Steps: {steps}")
 
     print("Registers:")
     for i in range(16):
@@ -100,21 +101,27 @@ def main():
     cpu.max_steps = max_steps
 
     reason = "HALTED"
-    while not cpu.halted:
-        pc_now = cpu.pc
-        try:
-            cpu.step()
-        except (RuntimeError, ValueError, FloatOverflow) as err:
-            reason = str(err) if str(err) else "FLOAT OVERFLOW"
-            break
+    try:
+        while not cpu.halted:
+            pc_now = cpu.pc
+            try:
+                cpu.step()
+            except (RuntimeError, ValueError, FloatOverflow) as err:
+                if str(err) != "":
+                    reason = str(err)
+                else:
+                    reason = "FLOAT OVERFLOW"
+                break
 
-        if trace:
-            regs = ""
-            for i in range(16):
-                regs += f"R{i:X}={cpu.registers[i]:02X} "
-            print(f"[Step {cpu.step_count}] PC={pc_now:02X} IR={cpu.ir:04X} ({cpu.last_disasm}) | {regs.strip()}")
+            if trace:
+                regs = ""
+                for i in range(16):
+                    regs += f"R{i:X}={cpu.registers[i]:02X} "
+                print(f"[Step {cpu.step_count}] PC={pc_now:02X} IR={cpu.ir:04X} ({cpu.last_disasm}) | {regs.strip()}")
+    except KeyboardInterrupt:
+        reason = "INTERRUPTED"
 
-    print_final_state(reason, cpu.pc, cpu.registers, mem)
+    print_final_state(reason, cpu.pc, cpu.step_count, cpu.registers, mem)
 
 
 if __name__ == "__main__":
