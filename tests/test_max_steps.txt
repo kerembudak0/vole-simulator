@@ -1,0 +1,2 @@
+; Rol A Test 3: Sonsuz dongu ve max-steps siniri
+00: B000

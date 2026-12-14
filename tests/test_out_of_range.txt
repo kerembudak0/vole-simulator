@@ -1,0 +1,3 @@
+; Rol A Test 4: Adres ve 2-bayt tasma kontrolu
+FF: 2010
+100: 05
