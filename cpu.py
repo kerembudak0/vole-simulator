@@ -1,4 +1,6 @@
 from float8 import FloatOverflow, float_topla
+
+
 class CPU:
     def __init__(self, memory):
         self.memory = memory
@@ -30,23 +32,26 @@ class CPU:
         lo = self.read_byte((self.pc + 1) & 0xFF)
         self.ir = (hi << 8) | lo
         self.pc = (self.pc + 2) & 0xFF
-    
+
     def disassemble(self, ir=None):
-        # Komutu okunabilir metne cevirir
+        # Komutu ekrana basmalık okunur yazıya çeviriyor
         inst = self.ir if ir is None else (ir & 0xFFFF)
         opcode = (inst >> 12) & 0xF
         r = (inst >> 8) & 0xF
         x = (inst >> 4) & 0xF
         y = inst & 0xF
         xy = inst & 0xFF
-        
+        if opcode == 0x1:
+            return f"LOAD R{r:X} = [{xy:02X}]"
         if opcode == 0x2:
             return f"LOAD R{r:X} = {xy:02X}"
+        if opcode == 0x3:
+            return f"STORE [R{r:X}] -> {xy:02X}"
         if opcode == 0x4:
             return f"MOVE R{r:X} -> R{y:X}"
         if opcode == 0x5:
             return f"ADD R{r:X} = R{x:X} + R{y:X}"
-        if opcode == 0x6:     
+        if opcode == 0x6:
             return f"FADD R{r:X} = R{x:X} + R{y:X}"
         if opcode == 0x7:
             return f"OR R{r:X} = R{x:X} | R{y:X}"
@@ -61,10 +66,9 @@ class CPU:
         if opcode == 0xC:
             return "HALT"
         return f"UNKNOWN ({inst:04X})"
-    
 
     def decode_and_execute(self):
-        # komutun ilk hanesi islem kodu, kalan 3 hane islenenler
+        # İlk hane opcode, kalan üçü işlenenler
         self.last_overflow = False
         self.last_disasm = self.disassemble(self.ir)
         opcode = (self.ir >> 12) & 0xF
@@ -72,16 +76,24 @@ class CPU:
         x = (self.ir >> 4) & 0xF
         y = self.ir & 0xF
         xy = self.ir & 0xFF
-
-        # 2: XY degerini R yazmacina yukle
+        
+        # 1: XY adresindeki bellek değerini R yazmacına çekiyor
+        if opcode == 0x1:
+           self.registers[r] = self.read_byte(xy)
+           return
+        # 2: XY değerini direkt R yazmacına atıyor
         if opcode == 0x2:
             self.registers[r] = xy & 0xFF
             return
-        # 4: yazmac degerini hedef yazmaca kopyala
+        # 0x3: R'deki değeri XY bellek adresine yazıyor
+        if opcode == 0x3:
+            self.write_byte(xy, self.registers[r])
+            return
+        # 4: Yazmaçtaki değeri diğer yazmaca kopyalıyor
         if opcode == 0x4:
             self.registers[y] = self.registers[r] & 0xFF
             return
-        # 5: S ve T degerlerini ikiye tumleyen tam sayi olarak topla, sonuc R'ye
+        # 5: X ve Y'yi two's complement toplayıp R'ye yazıyor
         if opcode == 0x5:
             a = self.registers[x] & 0xFF
             b = self.registers[y] & 0xFF
@@ -92,32 +104,32 @@ class CPU:
                 self.last_overflow = True
             self.registers[r] = toplam & 0xFF
             return
-            
-        # 6: S ve T yazmaclarindaki 8-bit kayan nokta degerlerini topla, sonuc R'ye
+
+        # 6: X ve Y'deki 8-bit float'ları toplayıp R'ye atıyor
         if opcode == 0x6:
             try:
                 self.registers[r] = float_topla(self.registers[x], self.registers[y]) & 0xFF
-            except FloatOverflow:  
-                self.last_overflow = True  
-                raise  
-            return 
+            except FloatOverflow:
+                self.last_overflow = True
+                raise
+            return
 
-        # 7: S ve T yazmaclarinin bitsel OR islemi, sonuc R'ye
+        # 7: X ve Y'ye bitsel OR basıp sonucu R'ye koyuyor
         if opcode == 0x7:
             self.registers[r] = (self.registers[x] | self.registers[y]) & 0xFF
             return
 
-        # 8: S ve T yazmaclarinin bitsel AND islemi, sonuc R'ye
+        # 8: X ve Y'ye bitsel AND basıp sonucu R'ye koyuyor
         if opcode == 0x8:
             self.registers[r] = (self.registers[x] & self.registers[y]) & 0xFF
             return
 
-        # 9: S ve T yazmaclarinin bitsel XOR islemi, sonuc R'ye
+        # 9: X ve Y'ye bitsel XOR basıp sonucu R'ye koyuyor
         if opcode == 0x9:
             self.registers[r] = (self.registers[x] ^ self.registers[y]) & 0xFF
             return
 
-        # A: R yazmacini X kez saga dondur
+        # A: R'yi sağa döndürüyor
         if opcode == 0xA:
             val = self.registers[r] & 0xFF
             shift = y & 0x07
@@ -126,13 +138,13 @@ class CPU:
             self.registers[r] = val
             return
 
-        # B: R degeri R0 ile ayniysa PC'yi XY adresine al
+        # B: R ile R0 eşitse PC'yi XY'ye zıplatıyor
         if opcode == 0xB:
             if self.registers[r] == self.registers[0]:
                 self.pc = xy
             return
 
-        # C: Programi durdur
+        # C: İşlemciyi durduruyor (halt)
         if opcode == 0xC:
             self.halted = True
             return
