@@ -1,0 +1,4 @@
+; Rol A Test 5: Bellege yazma (STORE) ve degisen bellek kontrolu
+00: 2142
+02: 3120
+04: C000
