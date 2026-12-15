@@ -1,2 +1,3 @@
-; Rol A Test 3: Sonsuz dongu ve max-steps siniri
-00: B000
+; Sonsuz dongu ve --max-steps siniri testi
+; Beklenen cikti (--max-steps 5): STEP LIMIT REACHED | PC: 00 | Steps: 5
+00: B000 ; R0 == R0 ise 00'a don

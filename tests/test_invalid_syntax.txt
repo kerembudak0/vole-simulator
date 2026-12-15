@@ -1,4 +1,5 @@
-; Rol A Test 2: Hatali satir ve sinir disi hex kontrolu
+; Hatali format ve gecersiz hex kontrolu
+; Beklenen cikti: yukleme hatasi (cikis kodu 1) -> Invalid format ve Invalid hex
 00: 14
 01 25
 02: ZZ

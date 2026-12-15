@@ -1,3 +1,4 @@
-; Rol A Test 1: --start 10 parametresi ile baslangic adresi testi
-00: FFFF ; Gecersiz komut (atlanmali)
-10: C000 ; HALT (buradan baslamali)
+; --start 10 parametresi ile baslangic adresi testi
+; Beklenen cikti (--start 10): 00 atlanir, PC=10'dan baslar -> HALTED | PC: 12 | Steps: 1
+00: FFFF ; atlanacak komut
+10: C000 ; HALT

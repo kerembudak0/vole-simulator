@@ -1,4 +1,5 @@
-; Rol A Test 5: Bellege yazma (STORE) ve degisen bellek kontrolu
-00: 2142
-02: 3120
-04: C000
+; Bellege yazma (STORE) ve degisen bellek kontrolu
+; Beklenen cikti: HALTED | PC: 06 | Steps: 3 | R1: 42 | Changed Memory: 20: 42 (was 00)
+00: 2142 ; R1 = 42
+02: 3120 ; Memory[20] = R1
+04: C000 ; HALT

@@ -1,4 +1,6 @@
-00: 2048
-02: 213C
-04: 6201
-06: C000
+; Normal float8 toplama testi: 1.5 + 0.75 = 2.25 (0x48 + 0x3C = 0x4E)
+; Beklenen cikti: HALTED | PC: 08 | Steps: 4 | R0=48, R1=3C, R2=4E | Changed Memory: (none)
+00: 2048 ; R0 = 48 (1.5)
+02: 213C ; R1 = 3C (0.75)
+04: 6201 ; R2 = R0 + R1 (4E)
+06: C000 ; HALT

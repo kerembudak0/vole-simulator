@@ -1,3 +1,4 @@
-; Rol A Test 4: Adres ve 2-bayt tasma kontrolu
+; Bellek adres siniri (00-FF) tasma kontrolu
+; Beklenen cikti: yukleme hatasi (cikis kodu 1) -> Out of range
 FF: 2010
 100: 05
