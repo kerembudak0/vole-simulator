@@ -1,0 +1,8 @@
+; 0x7, 0x8, 0x9 bitsel mantik islemleri testi
+; Beklenen cikti: Reason: HALTED | PC: 0C | Steps: 6 | R3: FC | R4: 30 | R5: CC
+00: 21F0
+02: 223C
+04: 7312
+06: 8412
+08: 9512
+0A: C000
