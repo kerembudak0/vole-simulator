@@ -1,0 +1,19 @@
+=== FINAL STATE ===
+Reason: INVALID INSTRUCTION at PC=08
+PC: 06
+Steps: 4
+Registers:
+R0: 00  R1: 38  R2: 38  R3: 48  
+R4: 00  R5: 00  R6: 00  R7: 00  
+R8: 00  R9: 00  RA: 00  RB: 00  
+RC: 00  RD: 00  RE: 00  RF: 00  
+Changed Memory:
+  00: 21 (was 00)
+  01: 38 (was 00)
+  02: 22 (was 00)
+  03: 38 (was 00)
+  04: 63 (was 00)
+  05: 12 (was 00)
+  06: F3 (was 00)
+  07: 20 (was 00)
+  08: C0 (was 00)
