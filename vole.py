@@ -92,6 +92,7 @@ def main():
     mem = Memory()
     try:
         mem.load_program(path)
+        mem.save_snapshot()
     except (FileNotFoundError, ValueError) as err:
         print(err)
         sys.exit(1)
