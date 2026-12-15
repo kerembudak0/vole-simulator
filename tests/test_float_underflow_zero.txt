@@ -1,3 +1,5 @@
+; Kucuk pozitif float8 toplama testi (0x08 + 0x08 = 0x18)
+; Beklenen cikti: Reason: HALTED | PC: 08 | Steps: 4 | R2: 18
 00: 2008
 02: 2108
 04: 6201

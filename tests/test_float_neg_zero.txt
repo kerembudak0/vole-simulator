@@ -1,3 +1,5 @@
+; Negatif sayi ve sifir toplama testi (-0.5 + 0.0 = -0.5)
+; Beklenen cikti: Reason: HALTED | PC: 08 | Steps: 4 | R2: A8
 00: 20A8
 02: 2100
 04: 6201

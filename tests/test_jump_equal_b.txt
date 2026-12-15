@@ -1,5 +1,5 @@
 ; 0xB komutu (R == R0) atlama testi
-; Beklenen cikti: Reason: HALTED | PC: 08 | Steps: 2
+; Beklenen cikti: Reason: HALTED | PC: 08 | Steps: 3
 00: 2000
 02: B106
 04: 21FF

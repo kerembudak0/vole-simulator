@@ -114,6 +114,27 @@ def main() -> None:
     assert "Out of range" in proc.stdout
     passed += 1
 
+    # 11) test_bitwise_logic_789.txt
+    total += 1
+    proc = run_cli("tests/test_bitwise_logic_789.txt")
+    assert proc.returncode == 0
+    assert "Reason: HALTED" in proc.stdout and "R3: FC" in proc.stdout and "R4: 30" in proc.stdout and "R5: CC" in proc.stdout
+    passed += 1
+
+    # 12) test_signed_add_5.txt
+    total += 1
+    proc = run_cli("tests/test_signed_add_5.txt")
+    assert proc.returncode == 0
+    assert "Reason: HALTED" in proc.stdout and "R3: 01" in proc.stdout
+    passed += 1
+
+    # 13) test_jump_equal_b.txt
+    total += 1
+    proc = run_cli("tests/test_jump_equal_b.txt")
+    assert proc.returncode == 0
+    assert "Reason: HALTED" in proc.stdout and "Steps: 3" in proc.stdout
+    passed += 1
+
     print(f"Başarılı test: {passed}/{total}")
 
 
